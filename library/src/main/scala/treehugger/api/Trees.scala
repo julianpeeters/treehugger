@@ -511,6 +511,15 @@ trait Trees { self: Universe =>
    */
   case class CaseDef(pat: Tree, guard: Tree, body: Tree) extends Tree
 
+  /** Enum case declarations accept access modifers */
+  case class EnumCaseDef(
+      mods: Modifiers,
+      name: TermName,
+      tparams: List[TypeDef],
+      vparams: List[ValDef],
+      parents: List[Tree]
+  ) extends DefTree
+
   /**
    * Alternatives of patterns, eliminated by explicitouter, except for
    * occurrences in encoded Switch stmt (=remaining Match(CaseDef(...))

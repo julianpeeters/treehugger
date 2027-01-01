@@ -164,12 +164,16 @@ sealed classes `withFlags(Flags.SEALED)`.                                     $c
       ((CASEOBJECTDEF("E") withParents ("T"): Tree) must print_as("case object E extends T"))
 
   def enum1 =
-    ((ENUMDEF("E"): Tree) must print_as("enum E")) and
+    ((
+      ENUMDEF("E"): Tree
+    ) must print_as(
+      "enum E"
+    )) and
       ((ENUMDEF("E") := BLOCK(
         ENUMCASE("A"),
         ENUMCASE("B"),
         ENUMCASE("C")
-      )) must print_as("enum E { case A, B, C }"))
+      )) must print_as("""enum E {""", """  case A""", """  case B""", """  case C""", """}"""))
 
   def enum2 =
     (ENUMDEF("Color")
@@ -185,17 +189,18 @@ sealed classes `withFlags(Flags.SEALED)`.                                     $c
     )
 
   def enum3 =
-    (ENUMDEF("Box") withTypeParams (TYPEVAR("A") withFlags (Flags.COVARIANT)) := BLOCK(
+    (ENUMDEF("Box") withTypeParams (TYPEVAR("A")) := BLOCK(
       ENUMCASE("Full")
         withParams (PARAM("value", "A")),
       ENUMCASE("Empty")
+        withTypeParams (TYPEVAR("A"))
+        withParents (TYPE_REF("Box") APPLYTYPE ("A"))
     )) must print_as(
-      """enum Box[+A] {""",
+      """enum Box[A] {""",
       """  case Full(value: A)""",
-      """  case Empty""",
+      """  case Empty[A] extends Box[A]""",
       """}"""
     )
-
 
   def enum4 =
     ((ENUMDEF("E") := BLOCK(
@@ -203,7 +208,10 @@ sealed classes `withFlags(Flags.SEALED)`.                                     $c
       ENUMCASE("B")
     )).withDoc("Enum doc")) must print_as(
       """/** Enum doc */""",
-      """enum E { case A, B }"""
+      """enum E {""",
+      """  case A""",
+      """  case B""",
+      """}"""
     )
 
   def enum5 =

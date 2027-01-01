@@ -680,6 +680,51 @@ trait TreehuggerDSLs { self: Forest =>
         )
     }
 
+    class EnumDefStart(name: TypeName) extends ClassDefStart(name) {
+      override def mkTree(body: List[Tree]): ClassDef =
+        ClassDef(
+          mods | Flags.ENUM,
+          ctormods,
+          name,
+          tparams,
+          vparams,
+          Template(parents, selfDef, body)
+        )
+    }
+
+    class EnumCaseDefStart(val name: TermName) extends DefStart[EnumCaseDef, Tree] {
+      type RhsTreeType    = Tree
+      type ResultTreeType = EnumCaseDef
+
+      def defaultMods: Modifiers = NoMods
+      def defaultPos: Position   = NoPosition
+
+      private var tparams: List[TypeDef] = Nil
+      private var vparams: List[ValDef]  = Nil
+      private var parents: List[Tree]    = Nil
+
+      def withTypeParams(trees: TypeDef*): this.type = {
+        tparams = tparams ::: trees.toList
+        this
+      }
+
+      def withParams(trees: ValDef*): this.type = {
+        vparams = vparams ::: trees.toList
+        this
+      }
+
+      def withParents(trees: Tree*): this.type = {
+        parents = parents ::: trees.toList
+        this
+      }
+
+      def mkTree(rhs: RhsTreeType): ResultTreeType =
+        EnumCaseDef(mods, name, tparams, vparams, parents)
+
+      def :=(rhs: RhsTreeType): ResultTreeType =
+        mkTree(rhs)
+    }
+
     class ModuleDefStart(val name: TermName)
         extends TreeDefStart[ModuleDef, Tree]
         with ParentsStart {
@@ -883,6 +928,16 @@ trait TreehuggerDSLs { self: Forest =>
     def TRAITDEF(name: Name): ClassDefStart  = new TraitDefStart(name.toTypeName)
     def TRAITDEF(sym: Symbol): ClassDefStart = new TraitDefStart(
       sym.name.toTypeName
+    )
+
+    def ENUMDEF(name: Name): ClassDefStart  = new EnumDefStart(name.toTypeName)
+    def ENUMDEF(sym: Symbol): ClassDefStart = new EnumDefStart(
+      sym.name.toTypeName
+    )
+
+    def ENUMCASE(name: Name): EnumCaseDefStart  = new EnumCaseDefStart(name.toTermName)
+    def ENUMCASE(sym: Symbol): EnumCaseDefStart = new EnumCaseDefStart(
+      sym.name.toTermName
     )
 
     def OBJECTDEF(name: Name): ModuleDefStart  = new ModuleDefStart(name)

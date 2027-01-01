@@ -343,7 +343,8 @@ trait TreePrinters extends api.TreePrinters { self: Forest =>
           printlnAnnotations(tree)
           printModifiers(tree, mods)
           val word =
-            if (mods.hasTraitFlag) "trait"
+            if (mods.hasEnumFlag) "enum"
+            else if (mods.hasTraitFlag) "trait"
             else if (ifSym(tree, _.isModuleClass)) "object"
             else "class"
 
@@ -553,6 +554,17 @@ trait TreePrinters extends api.TreePrinters { self: Forest =>
           //  print("???")
           print(pat); printOpt(" if ", guard)
           print(" => ", body)
+
+        case EnumCaseDef(mods, name, tparams, vparams, parents) =>
+          printModifiers(tree, mods)
+          print("case ", symName(tree, name))
+          printTypeParams(tparams)
+          if (vparams != Nil)
+            printValueParams(vparams, true)
+          if (parents.nonEmpty) {
+            print(" extends ")
+            printRow(parents, " with ")
+          }
 
         case Alternative(trees) =>
           printRow(trees, "(", "| ", ")")
