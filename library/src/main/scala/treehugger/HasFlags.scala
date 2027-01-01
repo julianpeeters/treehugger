@@ -182,6 +182,7 @@ trait HasFlags {
   def hasDefault     = hasAllFlags(DEFAULTPARAM | PARAM)
   def isTrait        = hasFlag(TRAIT) && !hasFlag(PARAM)
   def hasTraitFlag   = hasFlag(TRAIT)
+  def hasEnumFlag    = hasFlag(ENUM)
   def hasDefaultFlag = hasFlag(DEFAULTPARAM)
 
   // Straightforwardly named accessors already being used differently.

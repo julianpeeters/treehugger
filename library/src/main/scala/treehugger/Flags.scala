@@ -130,6 +130,8 @@ class ModifierFlags {
   // treehugger custom
   final val HEADER =
     0x1000000000000L // symbol is a non-block header (i.e. package scala.collection)
+  final val ENUM =
+    0x200000000000L // symbol is a Scala 3 enum (1L << 45)
 
   // Overridden.
   def flagToString(flag: Long): String = ""
@@ -420,7 +422,7 @@ class Flags extends ModifierFlags {
     case VBRIDGE          => "<vbridge>"                           // (1L << 42)
     case VARARGS          => "<varargs>"                           // (1L << 43)
     case 0x100000000000L  => ""                                    // (1L << 44)
-    case 0x200000000000L  => ""                                    // (1L << 45)
+    case ENUM             => "<enum>"                              // (1L << 45)
     case 0x400000000000L  => ""                                    // (1L << 46)
     case 0x800000000000L  => ""                                    // (1L << 47)
     case 0x1000000000000L => ""                                    // (1L << 48)
@@ -494,6 +496,7 @@ class Flags extends ModifierFlags {
     case Modifier.`lazy`           => LAZY
     case Modifier.`case`           => CASE
     case Modifier.`trait`          => TRAIT
+    case Modifier.`enum`           => ENUM
     case Modifier.deferred         => DEFERRED
     case Modifier.interface        => INTERFACE
     case Modifier.mutable          => MUTABLE
