@@ -44,6 +44,16 @@ sealed classes `withFlags(Flags.SEALED)`.                                     $c
 
   Case object definitions are written as
     `CASEOBJECTDEF(sym|"E")`.                                                 $object2
+                      |
+  Enum definitions are
+    written as
+      `ENUMDEF(sym|"E") := BLOCK(ENUMCASE("A"), ...)`,                                              $enum1
+    with constructor parameters and parents as
+      `ENUMDEF(sym|"E") withParams(VAL("x", typ1), ...) withParents(typ, ...) := BLOCK(...)`,       $enum2
+    with covariant type parameters and inferred `extends` clauses as
+      `ENUMDEF(sym|"E") withTypeParams(TYPEVAR(typ|"A") withFlags(Flags.COVARIANT)) := BLOCK(...)`, $enum3
+    with enum-level Scaladoc via `withDoc(...)`, and                                                $enum4
+    with case-level Scaladoc via `ENUMCASE("A").withDoc(...)`.                                      $enum5
 
   Class members can
     be defined by placing value defitions and function definitions within the class body as
@@ -152,6 +162,61 @@ sealed classes `withFlags(Flags.SEALED)`.                                     $c
   def object2 =
     ((CASEOBJECTDEF("E"): Tree) must print_as("case object E")) and
       ((CASEOBJECTDEF("E") withParents ("T"): Tree) must print_as("case object E extends T"))
+
+  def enum1 =
+    ((ENUMDEF("E"): Tree) must print_as("enum E")) and
+      ((ENUMDEF("E") := BLOCK(
+        ENUMCASE("A"),
+        ENUMCASE("B"),
+        ENUMCASE("C")
+      )) must print_as("enum E { case A, B, C }"))
+
+  def enum2 =
+    (ENUMDEF("Color")
+      withParams (VAL("rgb", IntClass))
+      withParents ("HasRgb") := BLOCK(
+      ENUMCASE("Red") withParents (REF("Color") APPLY LIT(16711680)),
+      ENUMCASE("Green") withParents (REF("Color") APPLY LIT(65280))
+    )) must print_as(
+      """enum Color(val rgb: Int) extends HasRgb {""",
+      """  case Red extends Color(16711680)""",
+      """  case Green extends Color(65280)""",
+      """}"""
+    )
+
+  def enum3 =
+    (ENUMDEF("Box") withTypeParams (TYPEVAR("A") withFlags (Flags.COVARIANT)) := BLOCK(
+      ENUMCASE("Full")
+        withParams (PARAM("value", "A")),
+      ENUMCASE("Empty")
+    )) must print_as(
+      """enum Box[+A] {""",
+      """  case Full(value: A)""",
+      """  case Empty""",
+      """}"""
+    )
+
+
+  def enum4 =
+    ((ENUMDEF("E") := BLOCK(
+      ENUMCASE("A"),
+      ENUMCASE("B")
+    )).withDoc("Enum doc")) must print_as(
+      """/** Enum doc */""",
+      """enum E { case A, B }"""
+    )
+
+  def enum5 =
+    (ENUMDEF("E") := BLOCK(
+      (ENUMCASE("A"): Tree).withDoc("First case"),
+      ENUMCASE("B")
+    )) must print_as(
+      """enum E {""",
+      """  /** First case */""",
+      """  case A""",
+      """  case B""",
+      """}"""
+    )
 
   def member1 =
     (CLASSDEF("C") := BLOCK(
